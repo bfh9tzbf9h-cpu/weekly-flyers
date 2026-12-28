@@ -1,0 +1,99 @@
+import argparse
+import base64
+import datetime as dt
+import shutil
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+from playwright.sync_api import sync_playwright
+
+import sources
+import station
+from render import ROOT, mark_new, render, target_week
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", type=dt.date.fromisoformat, help="first day of the flyer week")
+    args = ap.parse_args()
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
+    today = dt.datetime.now(ZoneInfo("Europe/London")).date()
+    start, end = target_week(today, cfg["week"]["start_day"])
+    if args.start:
+        start, end = args.start, args.start + dt.timedelta(days=6)
+    out = ROOT / "output" / f"flyer-{start}.pdf"
+    debug = ROOT / "debug"
+    debug.mkdir(exist_ok=True)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        web = browser.new_page()
+
+        def get_html(url):
+            r = web.goto(url, wait_until="domcontentloaded", timeout=60000)
+            if not r or r.status >= 400:
+                raise RuntimeError(f"{url} returned {r.status if r else 'nothing'}")
+            web.wait_for_timeout(2500)
+            html = web.content()
+            (debug / (sources.slug(url.split("//")[1]) + ".html")).write_text(html)
+            return html
+
+        base = cfg["cinema"]["base_url"]
+        ids = list(dict.fromkeys(
+            i for tab in ("all", "senior", "live")
+            for i in station.event_ids(get_html(f"{base}/whatson/{tab}"))))
+        if not ids:
+            sys.exit("No film links found - has the cinema website changed?")
+        items = [station.parse_event(get_html(f"{base}/event/{i}"), f"{base}/event/{i}", today) for i in ids]
+
+        films = [f for f in items if not f["is_event"] and any(start <= d <= end for d in f["shows"])]
+        days = {d for f in films for d in f["shows"] if start <= d <= end}
+        if len(days) < 4:
+            print(f"Listings for {start} to {end} aren't up yet ({len(days)} days found). Try later.")
+            sys.exit(2)
+        films.sort(key=lambda f: -sum(len(t) for d, t in f["shows"].items() if start <= d <= end))
+
+        index = sources.picturehouse_index(get_html)
+        warnings = []
+        for f in films:
+            o = (cfg.get("overrides") or {}).get(f["title"], {})
+            url = o.get("picturehouse_url") or index.get(sources.slug(f["title"]))
+            details = {}
+            if url:
+                try:
+                    details = sources.picturehouse_details(get_html(url))
+                except Exception as e:
+                    print("  warning:", e)
+            f["synopsis"] = details.get("synopsis") or f["station_synopsis"]
+            f["cast"] = details.get("cast", "")
+            if not details.get("synopsis"):
+                warnings.append(f"{f['title']}: no Picturehouse description, check the text")
+
+        events = []
+        for f in items:
+            dates = sorted(d for d in f["shows"] if start <= d <= end)
+            if f["is_event"] and dates:
+                poster = ""
+                if f["poster"]:
+                    r = web.context.request.get(f["poster"])
+                    if r.ok:
+                        kind = r.headers.get("content-type", "image/jpeg")
+                        poster = f"data:{kind};base64," + base64.b64encode(r.body()).decode()
+                events.append({"title": f["title"], "first": dates[0], "poster": poster,
+                               "when": ", ".join(f"{d.day} {d:%b} {f['shows'][d][0].replace(':', '.')}" for d in dates)})
+        events = sorted(events, key=lambda e: e["first"])
+
+        mark_new(films, start, ROOT / "output" / "history")
+        render(films, events, start, end, cfg, browser, out)
+        browser.close()
+    shutil.copy(out, out.parent / "latest.pdf")
+    shutil.copy(out.with_suffix(".html"), out.parent / "latest.html")
+
+    (ROOT / "output" / "check-before-printing.txt").write_text("\n".join(warnings) or "No warnings.")
+    print("\n".join(warnings))
+
+
+if __name__ == "__main__":
+    main()
