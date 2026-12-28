@@ -1,14 +1,13 @@
 """Read films and showtimes from the Station Cinema website.
 
-The parser walks each film page in reading order: a date label, then the booking
-links (perfCode=...) for that date. If the page doesn't look like that, it
-raises an error. A wrong time on a printed flyer is worse than no flyer.
+Each film page has a row of date tabs and a panel of booking links for each one.
+If the page doesn't look like that, the parser raises an error. A wrong time on a printed flyer is worse than no flyer.
 """
 import datetime as dt
 import re
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, NavigableString, Comment
+from bs4 import BeautifulSoup
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 DATE_RE = re.compile(
@@ -41,25 +40,22 @@ def parse_date(text, today):
 
 
 def parse_showtimes(soup, today):
-    shows, current, pending = {}, None, 0
-    for node in soup.body.descendants:
-        if isinstance(node, NavigableString):
-            if isinstance(node, Comment) or node.parent.name in ("script", "style", "option"):
-                continue
-            d = parse_date(str(node).strip(), today) if node.strip() else None
-            if d:
-                # two dates in a row means dates and times are in separate columns
-                if current and pending == 0 and shows:
-                    raise ParseError("dates are not interleaved with times")
-                current, pending = d, 0
-        elif node.name == "a" and "perfCode=" in (node.get("href") or ""):
-            m = TIME_RE.search(node.get_text(" "))
+    """Each date is a tab button (data-target=N); its times are in the box id=panelN."""
+    shows, found = {}, 0
+    for tab in soup.select("#scheduleTabs .tab"):
+        label = tab.get_text(" ", strip=True)
+        date = parse_date(label, today)
+        panel = soup.find(id=f"panel{tab.get('data-target')}")
+        if date is None or panel is None:
+            raise ParseError(f"can't read the date tab {label!r}")
+        for link in panel.find_all("a", href=re.compile("perfCode=")):
+            m = TIME_RE.search(link.get_text(" "))
             if not m:
-                continue
-            if current is None:
-                raise ParseError("found a showtime before any date")
-            shows.setdefault(current, set()).add(f"{int(m[1]):02d}:{m[2]}")
-            pending += 1
+                raise ParseError(f"can't read a showtime under {label!r}")
+            shows.setdefault(date, set()).add(f"{int(m[1]):02d}:{m[2]}")
+            found += 1
+    if found != len(soup.find_all("a", href=re.compile("perfCode="))):
+        raise ParseError("some showtimes are not under a date tab")
     return {d: sorted(t) for d, t in shows.items()}
 
 
@@ -81,12 +77,16 @@ def parse_event(html, url, today):
     runtime = re.search(r"(\d{2,3})\s*min", text)
     desc = soup.find("meta", property="og:description") or soup.find("meta", attrs={"name": "description"})
     poster = soup.find("img", src=re.compile(r"customFilmImages|filmimages", re.I))
+    synopsis = desc.get("content", "").strip() if desc else ""
+    if len(synopsis) < 60:  # the page body has the full text
+        paragraphs = [p.get_text(" ", strip=True) for p in soup.select("p.text-gray-500")]
+        synopsis = max(paragraphs, key=len, default=synopsis)
     return {
         "title": title,
         "url": url,
         "cert": cert,
         "runtime": int(runtime[1]) if runtime else None,
-        "station_synopsis": desc.get("content", "").strip() if desc else "",
+        "station_synopsis": synopsis,
         "poster": urljoin(url, poster["src"]) if poster else "",
         "is_event": bool(EVENT_TITLE_RE.search(title)) or cert not in CERTS,
         "shows": parse_showtimes(soup, today),
