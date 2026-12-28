@@ -1,10 +1,10 @@
 name: Weekly cinema flyer
 on:
   schedule:
-    # Monday 17:00 and 20:00, Tuesday 08:00 (UTC; one hour later on the clock in summer)
-    - cron: "0 17 * * 1"
-    - cron: "0 20 * * 1"
-    - cron: "0 8 * * 2"
+    # Times are UTC: the same as UK time in winter, one hour behind in summer.
+    # Hourly from Monday late morning, then Tuesday to Thursday if there is still no flyer.
+    - cron: "7 11-23 * * 1"
+    - cron: "7 * * * 2-4"
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,9 +17,19 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+      # After Monday, stop once this week's flyer exists. Monday keeps refreshing it
+      # in case the listings were only partly uploaded at first.
+      - id: check
+        run: |
+          start=$(TZ=Europe/London date -d 'next friday' +%F)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 1 ] && [ -f "output/flyer-$start.pdf" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.skip != 'true'
         with: {python-version: "3.12"}
-      - run: |
+      - if: steps.check.outputs.skip != 'true'
+        run: |
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu fontconfig
           mkdir -p ~/.fonts
@@ -29,8 +39,20 @@ jobs:
           fc-cache -f
           pip install -r requirements.txt
           playwright install --with-deps chromium
-      - run: python make_flyer.py
+      - id: build
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          code=0
+          python make_flyer.py || code=$?
+          if [ $code -eq 0 ]; then
+            echo "made=true" >> "$GITHUB_OUTPUT"
+          elif [ $code -eq 2 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo "Listings not up yet. Trying again in an hour."
+          else
+            exit $code
+          fi
       - name: Save the PDF to the repo
+        if: steps.build.outputs.made == 'true'
         run: |
           git config user.name "flyer-bot"
           git config user.email "flyer-bot@users.noreply.github.com"
@@ -39,11 +61,13 @@ jobs:
           git push
       # Publishes the edit view. Needs Settings > Pages > Source: GitHub Actions
       - uses: actions/upload-pages-artifact@v3
+        if: steps.build.outputs.made == 'true'
         continue-on-error: true
         with: {path: output}
       - uses: actions/deploy-pages@v4
+        if: steps.build.outputs.made == 'true'
         continue-on-error: true
-      - if: always()
+      - if: always() && steps.check.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: flyer
