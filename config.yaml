@@ -1,0 +1,20 @@
+cinema:
+  base_url: https://stationcinema.com
+  website: WWW.STATIONCINEMA.COM
+  phone: "01748 823062"
+banner:
+  # Change these for the season
+  headline: "happy new year!"
+  lines:
+    - "From all of us at the Station Cinema"
+    - "Thank you for your continued support!"
+week:
+  start_day: friday   # the flyer covers the next Friday to Thursday
+# Any film showing at this day and time is listed as the senior screening
+senior:
+  weekday: tuesday
+  time: "13:30"
+# If a film is matched badly, pin it here (the key is the title on the cinema site)
+overrides: {}
+#  "Dune: Part Three":
+#    picturehouse_url: https://www.picturehouses.com/movie-details/000/HO00018566/dune-part-three
