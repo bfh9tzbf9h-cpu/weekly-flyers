@@ -2,8 +2,8 @@
 
 **[Download the latest flyer (PDF)](output/latest.pdf)** (appears after the first successful run)
 
-Covers Friday to Thursday. Front: all films, senior screening and that week's events.
-Back: descriptions of films that weren't showing the week before.
+Covers Friday to Thursday. Front: all films, an empty yellow banner.
+Back: an empty blue banner and descriptions of films that weren't showing the week before.
 
 ## Set up (once)
 1. Create a public GitHub repository. Choose **Add file**, **Upload files**, and upload every file except `flyer.yml`.
@@ -27,9 +27,9 @@ It builds the flyer for the next Friday to Thursday. Press Cancel to run it on G
 Open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/latest.html`
 (or download `output/latest.html` and open it in your browser).
 
-- Click text to change it: dates, times, titles, events.
-- **Move things** lets you drag titles, times and boxes. Click one to resize it with the orange dot or the
-  Smaller and Bigger buttons.
+- Click text to change it.
+- **Undo** and **Redo** step back and forward (Ctrl+Z and Ctrl+Y).
+- **Select items** lets you click something to drag, resize, delete, or change its font, bold, italic and colour.
 - **Download PDF** saves the edited flyer to your computer's Downloads folder.
 - **Print** prints it, or gives a sharper PDF if you choose "Save as PDF".
 - **Save my edits** downloads a copy you can reopen. Edits are not saved back to the repository,
