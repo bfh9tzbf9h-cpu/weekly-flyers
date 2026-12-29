@@ -56,11 +56,22 @@ def main():
             sys.exit(2)
         films.sort(key=lambda f: -sum(len(t) for d, t in f["shows"].items() if start <= d <= end))
 
-        # descriptions come from each film's page on the cinema website
+        # descriptions come from the cinema website, only the actors from Picturehouse
         warnings = []
+        index = sources.picturehouse_index(get_html)
         for f in films:
             f["synopsis"] = html.unescape(f["station_synopsis"])
             f["cast"] = ""
+            o = (cfg.get("overrides") or {}).get(f["title"], {})
+            url = o.get("picturehouse_url") or index.get(sources.slug(f["title"]))
+            if url:
+                try:
+                    cast = sources.picturehouse_details(get_html(url))["cast"]
+                    f["cast"] = " ".join(html.unescape(cast).split())
+                except Exception as e:
+                    print("  warning:", e)
+            if not f["cast"]:
+                warnings.append(f"{f['title']}: actors not found on Picturehouse")
             if not f["synopsis"]:
                 warnings.append(f"{f['title']}: no description on the cinema website")
 
