@@ -1,6 +1,7 @@
 import argparse
 import base64
 import datetime as dt
+import html
 import shutil
 import sys
 from pathlib import Path
@@ -55,21 +56,13 @@ def main():
             sys.exit(2)
         films.sort(key=lambda f: -sum(len(t) for d, t in f["shows"].items() if start <= d <= end))
 
-        index = sources.picturehouse_index(get_html)
+        # descriptions come from each film's page on the cinema website
         warnings = []
         for f in films:
-            o = (cfg.get("overrides") or {}).get(f["title"], {})
-            url = o.get("picturehouse_url") or index.get(sources.slug(f["title"]))
-            details = {}
-            if url:
-                try:
-                    details = sources.picturehouse_details(get_html(url))
-                except Exception as e:
-                    print("  warning:", e)
-            f["synopsis"] = details.get("synopsis") or f["station_synopsis"]
-            f["cast"] = details.get("cast", "")
-            if not details.get("synopsis"):
-                warnings.append(f"{f['title']}: no Picturehouse description, check the text")
+            f["synopsis"] = html.unescape(f["station_synopsis"])
+            f["cast"] = ""
+            if not f["synopsis"]:
+                warnings.append(f"{f['title']}: no description on the cinema website")
 
         # official BBFC symbols, as shown on the cinema website
         for f in films:
