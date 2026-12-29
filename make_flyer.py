@@ -71,6 +71,16 @@ def main():
             if not details.get("synopsis"):
                 warnings.append(f"{f['title']}: no Picturehouse description, check the text")
 
+        # official BBFC symbols, as shown on the cinema website
+        for f in films:
+            f["rating"] = ""
+            if f["cert"]:
+                r = web.context.request.get(f"{base}/ratings/UK/{f['cert']}lrg.png")
+                if r.ok and "image" in r.headers.get("content-type", ""):
+                    f["rating"] = "data:image/png;base64," + base64.b64encode(r.body()).decode()
+            if not f["rating"]:
+                warnings.append(f"{f['title']}: rating symbol missing, printed as text")
+
         events = []
         for f in items:
             dates = sorted(d for d in f["shows"] if start <= d <= end)
