@@ -33,6 +33,14 @@ def mark_new(films, start, history: Path):
     previous = set(json.loads(last.read_text())) if last.exists() else set()
     for f in films:
         f["is_new"] = f["title"] not in previous and not any(d < start for d in f["shows"])
+    # the week each film first appeared on a flyer: the newest get the descriptions first
+    weeks = {}
+    for p in sorted(history.glob("*.json")):
+        if p.stem < str(start):
+            for title in json.loads(p.read_text()):
+                weeks.setdefault(title, p.stem)
+    for f in films:
+        f["first_week"] = str(start) if f["is_new"] else weeks.get(f["title"], "")
     history.mkdir(parents=True, exist_ok=True)
     (history / f"{start}.json").write_text(json.dumps([f["title"] for f in films], indent=1))
 
@@ -55,9 +63,11 @@ def render(films, events, start, end, cfg, browser, out: Path):
     page.set_content(html)
     page.wait_for_selector("body[data-ready]")
     out.with_suffix(".html").write_text(page.content())
+    left = page.evaluate("document.body.dataset.left || ''")
     page.pdf(path=str(out), prefer_css_page_size=True, print_background=True)
     page.close()
     print("wrote", out)
+    return left
 
 
 def target_week(today, start_day="friday"):

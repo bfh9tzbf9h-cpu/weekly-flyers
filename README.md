@@ -5,7 +5,8 @@ Prints on A5.
 **[Download the latest flyer (PDF)](output/latest.pdf)** (appears after the first successful run)
 
 Covers Friday to Thursday. Front: all films, an empty yellow banner.
-Back: an empty blue banner and descriptions of films that weren't showing the week before.
+Back: an empty blue banner and film descriptions, newest films first, as many as fit.
+It is always two sides.
 
 ## Set up (once)
 1. Create a public GitHub repository. Choose **Add file**, **Upload files**, and upload every file except `flyer.yml`.
@@ -25,6 +26,9 @@ Open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/latest.html`
 - **Select items** lets you click something to drag, resize, delete, or change its font, bold, italic and colour.
 - **Snap** lines items up with each other and the page when they are close. Turn it off, or hold Alt, to place freely.
 - **Grid** shows a 5 mm grid to line things up on (never printed). Arrow keys nudge the chosen item.
+- **+ Text box** adds your own text to the page you're looking at.
+- **Poster title** replaces a film's name with the title from a poster you upload. Drag a box round the title.
+  Background removal works best on plain backgrounds; adjust **Strength**, or untick it to keep the box as it is.
 - **Download PDF** saves the edited flyer to your computer's Downloads folder.
 - **Print** prints it, or gives a sharper PDF if you choose "Save as PDF".
 - **Save my edits** downloads a copy you can reopen. Edits are not saved back to the repository,

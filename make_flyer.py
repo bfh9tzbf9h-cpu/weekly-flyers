@@ -100,7 +100,9 @@ def main():
         events = sorted(events, key=lambda e: e["first"])
 
         mark_new(films, start, ROOT / "output" / "history")
-        render(films, events, start, end, cfg, browser, out)
+        left = render(films, events, start, end, cfg, browser, out)
+        if left:
+            warnings.append(f"No room on the back for: {left}")
         browser.close()
     shutil.copy(out, out.parent / "latest.pdf")
     shutil.copy(out.with_suffix(".html"), out.parent / "latest.html")
