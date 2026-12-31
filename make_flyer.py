@@ -124,29 +124,29 @@ def main():
                                         + " & ".join(t.replace(":", ".") for t in f["shows"][d]) for d in dates]})
         events = sorted(events, key=lambda e: e["first"])
 
-        # posters for the back: films whose first showing is after this week
-        upcoming = [f for f in items if not f["is_event"] and f["shows"] and min(f["shows"]) > end]
+        # posters for the back: films and events whose first showing is after this week
+        upcoming = [f for f in items if f["shows"] and min(f["shows"]) > end]
         try:
             for i in station.event_ids(get_html(f"{base}/comingsoon")):
                 if i not in ids:
                     f = station.parse_event(get_html(f"{base}/event/{i}"), f"{base}/event/{i}", today)
-                    if not f["is_event"] and (not f["shows"] or min(f["shows"]) > end):
+                    if not f["shows"] or min(f["shows"]) > end:
                         upcoming.append(f)
         except Exception as e:
             print("  warning: coming soon:", e)
-        upcoming.sort(key=lambda f: min(f["shows"], default=dt.date.max))
-        soon = []
+        upcoming.sort(key=lambda f: -int(f["url"].rsplit("/", 1)[-1]))  # newest on the website first
+        soon = {"films": [], "events": []}
         for f in upcoming:
-            if len(soon) == 5:
-                break
-            if f["poster"]:
-                r = web.context.request.get(f["poster"])
-                if r.ok and "image" in r.headers.get("content-type", ""):
-                    first = min(f["shows"], default=None)
-                    soon.append({"title": f["title"],
-                                 "when": f"From {first:%a} {first.day} {first:%b}" if first else "Coming soon",
-                                 "poster": f"data:{r.headers['content-type']};base64,"
-                                           + base64.b64encode(r.body()).decode()})
+            group = soon["events" if f["is_event"] else "films"]
+            if len(group) == 3 or not f["poster"]:
+                continue
+            r = web.context.request.get(f["poster"])
+            if r.ok and "image" in r.headers.get("content-type", ""):
+                first = min(f["shows"], default=None)
+                group.append({"title": f["title"],
+                              "when": f"From {first:%a} {first.day} {first:%b}" if first else "Coming soon",
+                              "poster": f"data:{r.headers['content-type']};base64,"
+                                        + base64.b64encode(r.body()).decode()})
 
         mark_new(films, start, ROOT / "output" / "history")
         left = render(films, events, start, end, cfg, browser, out, soon)

@@ -47,7 +47,7 @@ def mark_new(films, start, history: Path):
     (history / f"{start}.json").write_text(json.dumps([f["title"] for f in films], indent=1))
 
 
-def render(films, events, start, end, cfg, browser, out: Path, soon=()):
+def render(films, events, start, end, cfg, browser, out: Path, soon=None):
     for f in films:
         f["days"] = [(d.strftime("%A"), "/".join(t.replace(":", ".") for t in times))
                      for d, times in sorted(f["shows"].items()) if start <= d <= end]
@@ -62,7 +62,7 @@ def render(films, events, start, end, cfg, browser, out: Path, soon=()):
                   f"{last:%A} {ordinal(last.day)} {last:%B}")
     env = Environment(loader=FileSystemLoader(ROOT), autoescape=True)
     html = env.get_template("template.html").render(
-        films=films, front=front, soon=soon, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
+        films=films, front=front, soon=soon or {}, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
         logo=data_uri(ROOT / "station-logo.png"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".html").write_text(html)
