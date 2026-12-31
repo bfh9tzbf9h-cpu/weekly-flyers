@@ -21,8 +21,8 @@ def ordinal(n):
 def senior_screenings(films, start, end, cfg):
     days = "monday tuesday wednesday thursday friday saturday sunday".split()
     day, time = days.index(cfg["senior"]["weekday"]), cfg["senior"]["time"]
-    return [{"title": f["title"], "cert": f["cert"],
-             "when": f"{d:%A} {d.day} {d:%B} {time.replace(':', '.')}"}
+    return [{"title": f["title"], "cert": f["cert"], "logo": f.get("logo", ""),
+             "when": f"{d:%A} {ordinal(d.day)} {d:%B}, {time.replace(':', '.')}"}
             for f in films for d, times in sorted(f["shows"].items())
             if start <= d <= end and d.weekday() == day and time in times]
 

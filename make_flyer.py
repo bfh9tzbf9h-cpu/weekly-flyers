@@ -15,7 +15,7 @@ import sources
 import station
 from lock import lock_output
 import tmdb
-from render import ROOT, mark_new, render, target_week
+from render import ROOT, mark_new, ordinal, render, target_week
 
 
 def main():
@@ -113,8 +113,15 @@ def main():
                     if r.ok:
                         kind = r.headers.get("content-type", "image/jpeg")
                         poster = f"data:{kind};base64," + base64.b64encode(r.body()).decode()
-                events.append({"title": f["title"], "first": dates[0], "poster": poster,
-                               "when": ", ".join(f"{d.day} {d:%b} {f['shows'][d][0].replace(':', '.')}" for d in dates)})
+                logo = ""
+                if key:
+                    try:
+                        logo = tmdb.title_logo(web.context.request, key, f["title"], today)[0]
+                    except Exception as e:  # never write the message: it can contain the key
+                        warnings.append(f"{f['title']}: title logo failed ({type(e).__name__}), printed as text")
+                events.append({"title": f["title"], "first": dates[0], "poster": poster, "logo": logo,
+                               "when": [f"{d:%A} {ordinal(d.day)} {d:%B}, "
+                                        + " & ".join(t.replace(":", ".") for t in f["shows"][d]) for d in dates]})
         events = sorted(events, key=lambda e: e["first"])
 
         mark_new(films, start, ROOT / "output" / "history")
