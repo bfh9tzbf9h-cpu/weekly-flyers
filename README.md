@@ -23,6 +23,8 @@ Open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/latest.html`
 - Click text to change it.
 - **Undo** and **Redo** step back and forward (Ctrl+Z and Ctrl+Y).
 - **Select items** lets you click something to drag, resize, delete, or change its font, bold, italic and colour.
+- **Snap** lines items up with each other and the page when they are close. Turn it off, or hold Alt, to place freely.
+- **Grid** shows a 5 mm grid to line things up on (never printed). Arrow keys nudge the chosen item.
 - **Download PDF** saves the edited flyer to your computer's Downloads folder.
 - **Print** prints it, or gives a sharper PDF if you choose "Save as PDF".
 - **Save my edits** downloads a copy you can reopen. Edits are not saved back to the repository,

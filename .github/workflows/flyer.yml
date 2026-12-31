@@ -10,6 +10,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 concurrency: flyer
 jobs:
   build:
@@ -74,3 +75,18 @@ jobs:
           path: |
             output/
             debug/
+      # One small commit a month, even if making the flyer is failing, so the repository never looks abandoned.
+      - name: Monthly heartbeat
+        if: always()
+        run: |
+          date -u +%Y-%m > .heartbeat
+          git config user.name "flyer-bot"
+          git config user.email "flyer-bot@users.noreply.github.com"
+          git add .heartbeat
+          git diff --cached --quiet || (git commit -m "Monthly heartbeat" && git pull --rebase --autostash && git push)
+      # GitHub pauses schedules on quiet repositories; this keeps the schedule switched on.
+      - name: Keep the schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable flyer.yml --repo "${GITHUB_REPOSITORY}" || true

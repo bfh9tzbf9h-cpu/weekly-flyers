@@ -51,24 +51,32 @@ footer{display:flex;justify-content:space-between;align-items:flex-end}
   body.moving .selected{outline:2px solid #ff8a00}
   #handle{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:#ff8a00;border:2px solid #fff;border-radius:50%;cursor:nwse-resize;z-index:10;touch-action:none}
 }
-/* animated cinema backdrop: screen only, never printed or downloaded */
-@media screen and (min-width:900px){
+/* animated backdrop: screen only, never printed or downloaded */
+@media screen{
   html{background:#14060a}
   body{background:transparent;min-height:100vh}
-  .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#5a1a29,#1d080e 55%,#0c0306)}
-  .backdrop i{position:absolute;top:-20vh;left:50%;width:34vw;height:150vh;margin-left:-17vw;transform-origin:50% 0;background:linear-gradient(#ffe9b055,#ffe9b000 85%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);animation:sweep 14s ease-in-out infinite alternate}
-  .backdrop i+i{animation-duration:19s;animation-delay:-9s;animation-direction:alternate-reverse;opacity:.6}
-  .backdrop b{position:absolute;top:0;bottom:-80px;width:54px;background:#000a;animation:reel 4s linear infinite}
+  .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 15% 20%,#7a2338,transparent 45%),radial-gradient(circle at 85% 75%,#4b1f55,transparent 45%),linear-gradient(#2a0b13,#0c0306)}
+  .backdrop s{position:absolute;bottom:-160px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;text-decoration:none;
+    background:radial-gradient(circle at 32% 28%,#fffc 0 4%,#fff3 9%,transparent 24%),radial-gradient(circle,transparent 52%,var(--c) 100%);
+    border:1px solid #fff3;animation:rise var(--t) linear var(--d) infinite}
+  .backdrop b{display:none;position:absolute;top:0;bottom:-80px;width:54px;background:#000a;animation:reel 4s linear infinite}
   .backdrop b::before{content:"";position:absolute;inset:0 13px;background:repeating-linear-gradient(#f6ef9a44 0 46px,transparent 46px 80px)}
   .backdrop b:nth-of-type(1){left:3vw}
   .backdrop b:nth-of-type(2){right:3vw;animation-direction:reverse}
-  .backdrop u{position:absolute;inset:0;background-image:radial-gradient(#fff9 1px,transparent 2px),radial-gradient(#f6ef9a88 2px,transparent 3px);background-size:170px 190px,290px 310px;animation:twinkle 5s ease-in-out infinite alternate}
 }
+@media screen and (min-width:900px){.backdrop b{display:block}}
 @media print{.backdrop{display:none}}
-@media (prefers-reduced-motion:reduce){.backdrop *{animation:none!important}}
-@keyframes sweep{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+@media (prefers-reduced-motion:reduce){.backdrop *{animation:none!important}.backdrop s{bottom:var(--l)}}
+@keyframes rise{0%{transform:translate(0,0)}25%{transform:translate(30px,-30vh)}50%{transform:translate(-25px,-60vh)}75%{transform:translate(25px,-90vh)}100%{transform:translate(0,calc(-100vh - 320px))}}
 @keyframes reel{from{transform:translateY(-80px)}to{transform:translateY(0)}}
-@keyframes twinkle{from{opacity:.15}to{opacity:.7}}
+/* snapping guides and grid */
+#vguide,#hguide{display:none;position:fixed;background:#00c2ff;pointer-events:none;z-index:8}
+#vguide{top:0;bottom:0;width:1px}
+#hguide{left:0;right:0;height:1px}
+@media screen{
+  body.moving.gridlines .page{position:relative}
+  body.moving.gridlines .page::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,#2a7be433 1px,transparent 1px),linear-gradient(#2a7be433 1px,transparent 1px);background-size:5mm 5mm}
+}
 .dates{align-self:flex-end}
 .events{height:50mm;flex:none}
 .banner{height:46mm;flex:none}
@@ -89,12 +97,15 @@ footer{font-size:15pt;padding:2.5mm 5mm}
 .desc h2{font-size:1.2em}
 @media print{.page{zoom:.70476}}
 </style></head><body>
-<div class="backdrop" data-html2canvas-ignore><i></i><i></i><u></u><b></b><b></b></div>
+<div class="backdrop" data-html2canvas-ignore><s style="--l:2%;--s:90px;--t:26s;--d:-3s;--c:#f6ef9a66"></s><s style="--l:8%;--s:40px;--t:19s;--d:-11s;--c:#ff6f9166"></s><s style="--l:13%;--s:130px;--t:34s;--d:-22s;--c:#b98cff55"></s><s style="--l:19%;--s:24px;--t:15s;--d:-6s;--c:#fff6"></s><s style="--l:24%;--s:70px;--t:23s;--d:-17s;--c:#ff6f9166"></s><s style="--l:31%;--s:36px;--t:18s;--d:-2s;--c:#f6ef9a66"></s><s style="--l:38%;--s:110px;--t:31s;--d:-27s;--c:#6fd3ff44"></s><s style="--l:45%;--s:28px;--t:16s;--d:-9s;--c:#fff6"></s><s style="--l:52%;--s:60px;--t:22s;--d:-14s;--c:#b98cff55"></s><s style="--l:59%;--s:150px;--t:38s;--d:-5s;--c:#ff6f9144"></s><s style="--l:65%;--s:32px;--t:17s;--d:-13s;--c:#f6ef9a66"></s><s style="--l:71%;--s:85px;--t:27s;--d:-20s;--c:#6fd3ff44"></s><s style="--l:77%;--s:46px;--t:20s;--d:-1s;--c:#ff6f9166"></s><s style="--l:83%;--s:120px;--t:33s;--d:-16s;--c:#f6ef9a55"></s><s style="--l:88%;--s:26px;--t:14s;--d:-7s;--c:#fff6"></s><s style="--l:93%;--s:75px;--t:25s;--d:-12s;--c:#b98cff66"></s><s style="--l:97%;--s:50px;--t:21s;--d:-19s;--c:#6fd3ff55"></s><b></b><b></b></div>
 <div id="handle" data-html2canvas-ignore></div>
+<div id="vguide" data-html2canvas-ignore></div><div id="hguide" data-html2canvas-ignore></div>
 <div id="bar">
   <button id="undo">&#8630; Undo</button>
   <button id="redo">Redo &#8631;</button>
   <button id="move">Select items: off</button>
+  <button id="snap">Snap: on</button>
+  <button id="grid">Grid: off</button>
   <span id="sizer"><button id="delete">Delete</button><button id="smaller">Smaller</button><button id="bigger">Bigger</button><select id="font"><option value="">Font...</option></select><button id="bold"><b>B</b></button><button id="italic"><i>I</i></button><input type="color" id="colour" value="#6b1f2c" title="Text colour"><button id="reset">Reset item</button></span>
   <button id="save">Save my edits</button>
   <button id="download"><b>Download PDF</b></button>
@@ -221,7 +232,7 @@ document.fonts.ready.then(()=>{
     moving=on; body.classList.toggle('moving',on);
     select(null);
     move.textContent='Select items: '+(on?'on':'off');
-    $('hint').textContent=on?'Click an item. Drag to move it, drag the orange dot to resize.':'Click any text to change it.';
+    $('hint').textContent=on?'Drag to move (blue lines show it is level; hold Alt to move freely), arrow keys to nudge, orange dot to resize.':'Click any text to change it.';
     pages().forEach(p=>p.contentEditable=!on);
     document.querySelectorAll(MOVABLE).forEach(e=>e.classList.toggle('movable',on));
     body.style.setProperty('--bar',($('bar').offsetHeight+10)+'px');  // screen only
@@ -255,6 +266,36 @@ document.fonts.ready.then(()=>{
     place(); record();
   };
 
+  // ---- snapping: pulls an item into line only when it is already close ----
+  let snapOn=true, gridOn=false;
+  const NEAR=6, guides=[$('vguide'),$('hguide')];
+  const hideGuides=()=>guides.forEach(g=>g.style.display='none');
+  function labels(){ $('snap').textContent='Snap: '+(snapOn?'on':'off'); $('grid').textContent='Grid: '+(gridOn?'on':'off'); body.classList.toggle('gridlines',gridOn); }
+  $('snap').onclick=()=>{ snapOn=!snapOn; labels(); };
+  $('grid').onclick=()=>{ gridOn=!gridOn; labels(); if(gridOn&&!moving) setMode(true); };
+  // the lines an item can catch on: left, middle, right (or top, middle, bottom)
+  const linesX=r=>[r.left,r.left+r.width/2,r.right], linesY=r=>[r.top,r.top+r.height/2,r.bottom];
+  function snap(el){
+    const page=el.closest('.page'); if(!page) return;
+    const mine=el.getBoundingClientRect(), sheet=page.getBoundingClientRect();
+    const others=[...page.querySelectorAll('.movable')].filter(o=>o!==el&&!el.contains(o)&&!o.contains(el)).map(o=>o.getBoundingClientRect());
+    others.push(sheet);
+    [[linesX,'x','left',guides[0]],[linesY,'y','top',guides[1]]].forEach(([lines,axis,side,guide])=>{
+      const own=lines(mine); let best=null;
+      const consider=(from,to)=>{ const by=to-from; if(Math.abs(by)<=NEAR&&(!best||Math.abs(by)<Math.abs(best.by))) best={by,to}; };
+      others.forEach(r=>lines(r).forEach((to,i)=>consider(own[i],to)));  // top to top, middle to middle
+      // the grid is only used when no other item is close
+      if(!best&&gridOn){
+        const step=5*96/25.4;
+        own.forEach(from=>consider(from,sheet[side]+Math.round((from-sheet[side])/step)*step));
+      }
+      if(!best){ guide.style.display='none'; return; }
+      el.dataset[axis]=(+el.dataset[axis]||0)+best.by;
+      guide.style.display='block'; guide.style[side]=best.to+'px';
+    });
+    apply(el);
+  }
+
   handle.addEventListener('pointerdown',e=>{
     e.preventDefault(); e.stopPropagation();
     const r=chosen.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -264,6 +305,7 @@ document.fonts.ready.then(()=>{
     if(!moving||e.target.closest('#bar,#handle')) return;
     const el=e.target.closest('.movable'); select(el); if(!el) return;
     e.preventDefault();
+    document.activeElement?.blur();  // so the arrow and delete keys reach the item
     drag={el,x:e.clientX-(+el.dataset.x||0),y:e.clientY-(+el.dataset.y||0),sx:e.clientX,sy:e.clientY};
   });
   addEventListener('pointermove',e=>{
@@ -272,13 +314,22 @@ document.fonts.ready.then(()=>{
     drag.moved=true;
     Object.assign(drag.el.dataset,{x:e.clientX-drag.x,y:e.clientY-drag.y});
     apply(drag.el);
+    if(snapOn&&!e.altKey) snap(drag.el); else hideGuides();
   });
-  addEventListener('pointerup',()=>{ if(sizing||drag?.moved) record(); drag=sizing=null; });
+  addEventListener('pointerup',()=>{ if(sizing||drag?.moved) record(); drag=sizing=null; hideGuides(); });
+  addEventListener('pointercancel',()=>{ drag=sizing=null; hideGuides(); });
   addEventListener('input',e=>{ if(e.target.closest?.('.page')){ clearTimeout(typing); typing=setTimeout(record,500); } });
   addEventListener('keydown',e=>{
     const key=e.key.toLowerCase();
     if((e.ctrlKey||e.metaKey)&&(key==='z'||key==='y')){ e.preventDefault(); (key==='y'||e.shiftKey)?redo():undo(); }
     else if(moving&&chosen&&(key==='delete'||key==='backspace')&&!e.target.closest('#bar')){ e.preventDefault(); remove(); }
+    else if(moving&&chosen&&key.startsWith('arrow')&&!e.target.closest('#bar')){
+      e.preventDefault();
+      const by=e.shiftKey?10:1;
+      chosen.dataset.x=(+chosen.dataset.x||0)+(key==='arrowleft'?-by:key==='arrowright'?by:0);
+      chosen.dataset.y=(+chosen.dataset.y||0)+(key==='arrowup'?-by:key==='arrowdown'?by:0);
+      apply(chosen); record();
+    }
   });
   addEventListener('scroll',place); addEventListener('resize',place);
 
@@ -308,7 +359,7 @@ document.fonts.ready.then(()=>{
     a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html'}));
     a.download='flyer-edited.html'; a.click();
   };
-  const start=()=>{ if(!body.dataset.ready) return setTimeout(start,100); font.length=FONTS.length+1; setMode(false); record(); };
+  const start=()=>{ if(!body.dataset.ready) return setTimeout(start,100); font.length=FONTS.length+1; labels(); hideGuides(); setMode(false); record(); };
   start();
 })();
 </script>
