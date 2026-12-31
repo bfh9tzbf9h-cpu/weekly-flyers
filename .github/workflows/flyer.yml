@@ -23,7 +23,7 @@ jobs:
       - id: check
         run: |
           start=$(TZ=Europe/London date -d 'next friday' +%F)
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 1 ] && [ -f "output/flyer-$start.pdf" ]; then
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 1 ] && [ -f "output/history/$start.json" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
@@ -44,6 +44,7 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          FLYER_PASSWORD: ${{ secrets.FLYER_PASSWORD }}
         run: |
           code=0
           python make_flyer.py || code=$?

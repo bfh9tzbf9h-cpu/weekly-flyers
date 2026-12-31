@@ -158,7 +158,7 @@ footer{font-size:15pt;padding:2.5mm 5mm}
 {% endfor %}
 
 <div id="source" hidden>
-{% for f in films|sort(attribute='first_week',reverse=true) %}
+{% for f in films|sort(attribute='released,first_week',reverse=true) %}
 <article class="desc">
   <h2>{{ f.title }} ({{ f.cert }})</h2>
   {% if f.runtime %}<div>Runtime: {{ f.runtime }} mins approx</div>{% endif %}

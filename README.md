@@ -2,7 +2,7 @@
 
 Prints on A5.
 
-**[Download the latest flyer (PDF)](output/latest.pdf)** (appears after the first successful run)
+Open the flyer page (`latest.html`, see below), log in, then tap **Download PDF**.
 
 Covers Friday to Thursday. Front: all films, an empty yellow banner.
 Back: an empty blue banner and film descriptions, newest films first, as many as fit.
@@ -20,6 +20,9 @@ From Tuesday to Thursday it only tries if there is still no flyer.
 ## Edit before downloading
 Open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/latest.html`
 (or download `output/latest.html` and open it in your browser).
+
+The login username is `admin`. The password is the `FLYER_PASSWORD` secret (Settings, Secrets and variables, Actions).
+Without that secret the flyer is published with no login.
 
 - Click text to change it.
 - **Undo** and **Redo** step back and forward (Ctrl+Z and Ctrl+Y).

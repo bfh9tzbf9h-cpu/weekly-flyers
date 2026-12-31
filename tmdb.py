@@ -35,23 +35,24 @@ def pick_logo(logos):
 
 
 def title_logo(request, key, title, today, film_id=None):
-    """The logo as a data URI, or "" if TMDB has none for this film."""
+    """(logo as a data URI, release date). Either is "" if TMDB doesn't have it."""
     def get(url, **params):
         r = request.get(url, params=params or None, timeout=30000)
         if not r.ok:
             raise RuntimeError(f"TMDB returned {r.status}")
         return r
 
+    released = ""
     if not film_id:
         query = clean(title)
         results = get(f"{API}/search/movie", api_key=key, query=query).json()["results"]
         film = pick_film(results, query, today)
         if not film:
-            return ""
-        film_id = film["id"]
+            return "", ""
+        film_id, released = film["id"], film.get("release_date", "")
     logos = get(f"{API}/movie/{film_id}/images", api_key=key, include_image_language="en,null").json()["logos"]
     logo = pick_logo(logos)
     if not logo:
-        return ""
+        return "", released
     path = re.sub(r"\.svg$", ".png", logo["file_path"])
-    return "data:image/png;base64," + base64.b64encode(get(IMG + path).body()).decode()
+    return "data:image/png;base64," + base64.b64encode(get(IMG + path).body()).decode(), released

@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 
 import sources
 import station
+from lock import lock_output
 import tmdb
 from render import ROOT, mark_new, render, target_week
 
@@ -92,11 +93,11 @@ def main():
         if not key:
             warnings.append("Title logos are off: no TMDB_API_KEY secret")
         for f in films:
-            f["logo"] = ""
+            f["logo"] = f["released"] = ""
             if key:
                 o = (cfg.get("overrides") or {}).get(f["title"], {})
                 try:
-                    f["logo"] = tmdb.title_logo(web.context.request, key, f["title"], today, o.get("tmdb_id"))
+                    f["logo"], f["released"] = tmdb.title_logo(web.context.request, key, f["title"], today, o.get("tmdb_id"))
                     if not f["logo"]:
                         warnings.append(f"{f['title']}: no title logo on TMDB, printed as text")
                 except Exception as e:  # never write the message: it can contain the key
@@ -124,6 +125,11 @@ def main():
     shutil.copy(out, out.parent / "latest.pdf")
     shutil.copy(out.with_suffix(".html"), out.parent / "latest.html")
 
+    password = os.environ.get("FLYER_PASSWORD", "")
+    if password:
+        lock_output(ROOT / "output", password)
+    else:
+        warnings.append("No login on the flyer page: add the FLYER_PASSWORD secret")
     (ROOT / "output" / "check-before-printing.txt").write_text("\n".join(warnings) or "No warnings.")
     print("\n".join(warnings))
 

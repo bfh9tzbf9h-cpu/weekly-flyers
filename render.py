@@ -40,6 +40,7 @@ def mark_new(films, start, history: Path):
             for title in json.loads(p.read_text()):
                 weeks.setdefault(title, p.stem)
     for f in films:
+        f.setdefault("released", "")
         f["first_week"] = str(start) if f["is_new"] else weeks.get(f["title"], "")
     history.mkdir(parents=True, exist_ok=True)
     (history / f"{start}.json").write_text(json.dumps([f["title"] for f in films], indent=1))
