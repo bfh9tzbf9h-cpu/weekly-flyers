@@ -5,7 +5,7 @@ Prints on A5.
 Open the flyer page (`latest.html`, see below), log in, then tap **Download PDF**.
 
 Covers Friday to Thursday. Front: all films, then a yellow box listing that week's events and senior screenings.
-Back: an empty blue banner and film descriptions, newest films first, as many as fit.
+Back: film descriptions, newest on the website first, as many as fit, then coming soon posters.
 It is always two sides.
 
 ## Set up (once)

@@ -1,6 +1,7 @@
 import base64
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
@@ -46,17 +47,22 @@ def mark_new(films, start, history: Path):
     (history / f"{start}.json").write_text(json.dumps([f["title"] for f in films], indent=1))
 
 
-def render(films, events, start, end, cfg, browser, out: Path):
+def render(films, events, start, end, cfg, browser, out: Path, soon=()):
     for f in films:
         f["days"] = [(d.strftime("%A"), "/".join(t.replace(":", ".") for t in times))
                      for d, times in sorted(f["shows"].items()) if start <= d <= end]
+        # the website numbers films as it adds them, so the highest number is the newest advertised
+        number = re.search(r"/event/(\d+)", f.get("url", ""))
+        f["added"] = int(number[1]) if number else 0
+    # similar-sized listings sit side by side on the front
+    front = sorted(films, key=lambda f: (-len(f["days"]), -sum(len(t.split("/")) for _, t in f["days"])))
     shown = [d for f in films for d in f["shows"] if start <= d <= end]
     first, last = min(shown), max(shown)
     date_range = (f"{first:%A} {ordinal(first.day)} {first:%B} to "
                   f"{last:%A} {ordinal(last.day)} {last:%B}")
     env = Environment(loader=FileSystemLoader(ROOT), autoescape=True)
     html = env.get_template("template.html").render(
-        films=films, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
+        films=films, front=front, soon=soon, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
         logo=data_uri(ROOT / "station-logo.png"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".html").write_text(html)
