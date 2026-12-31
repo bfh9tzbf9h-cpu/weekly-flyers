@@ -135,6 +135,7 @@ footer{font-size:15pt;padding:2.5mm 5mm}
   <button id="download"><b>Download PDF</b></button>
   <button id="print">Print</button>
   <span id="hint">Click any text to change it.</span>
+  {% if films|selectattr('logo')|list %}<span style="width:100%;opacity:.7">Title logos from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>{% endif %}
   {% if senior or events %}<span id="info">Not printed, add in Canva if wanted:{% for x in senior %} Senior: {{ x.title }}, {{ x.when }}.{% endfor %}{% for x in events %} Event: {{ x.title }}, {{ x.when }}.{% endfor %}</span>{% endif %}
 </div>
 
@@ -145,7 +146,7 @@ footer{font-size:15pt;padding:2.5mm 5mm}
   <main><div class="grid {{ 'three' if chunk|length > 6 }} {{ 'many' if chunk|length > 9 }}">
   {% for f in chunk %}
     <div class="film">
-      <div class="title"><span>{{ f.title }}</span></div>
+      <div class="title">{% if f.logo %}<img class="title-logo" src="{{ f.logo }}" alt="{{ f.title }}">{% else %}<span>{{ f.title }}</span>{% endif %}</div>
       <div class="cert">{% if f.rating %}<img src="{{ f.rating }}" alt="{{ f.cert }}">{% else %}({{ f.cert }}){% endif %}</div>
       {% for day, times in f.days %}<div class="day">{{ day }} {{ times }}</div>{% endfor %}
     </div>
@@ -185,7 +186,20 @@ function addPage(){
   document.body.appendChild(document.getElementById('descpage').content.cloneNode(true));
   const all=document.querySelectorAll('.page'); return all[all.length-1].querySelector('main');
 }
-document.fonts.ready.then(()=>{
+// Many logos are white, made for dark posters. Turn those maroon so they show on paper.
+function darken(img){
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  if(!c.width) return;
+  const x=c.getContext('2d'); x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height).data;
+  let sum=0, n=0;
+  for(let i=0;i<d.length;i+=4) if(d[i+3]>128){ sum+=.299*d[i]+.587*d[i+1]+.114*d[i+2]; n++; }
+  if(!n||sum/n<185) return;
+  x.globalCompositeOperation='source-in'; x.fillStyle='#6b1f2c'; x.fillRect(0,0,c.width,c.height);
+  img.src=c.toDataURL('image/png');
+  return img.decode();
+}
+Promise.all([document.fonts.ready,...[...document.querySelectorAll('img.title-logo')].map(i=>i.decode().then(()=>darken(i)).catch(()=>{}))]).then(()=>{
   if(document.body.dataset.ready) return;  // a saved copy is already laid out
   const main=addPage();
   // newest films come first. Each goes on if it still fits the one back page,

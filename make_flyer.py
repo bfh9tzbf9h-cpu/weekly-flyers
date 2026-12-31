@@ -2,6 +2,7 @@ import argparse
 import base64
 import datetime as dt
 import html
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -12,6 +13,7 @@ from playwright.sync_api import sync_playwright
 
 import sources
 import station
+import tmdb
 from render import ROOT, mark_new, render, target_week
 
 
@@ -84,6 +86,21 @@ def main():
                     f["rating"] = "data:image/png;base64," + base64.b64encode(r.body()).decode()
             if not f["rating"]:
                 warnings.append(f"{f['title']}: rating symbol missing, printed as text")
+
+        # official title logos; any film without one keeps its name in text
+        key = os.environ.get("TMDB_API_KEY", "").strip()
+        if not key:
+            warnings.append("Title logos are off: no TMDB_API_KEY secret")
+        for f in films:
+            f["logo"] = ""
+            if key:
+                o = (cfg.get("overrides") or {}).get(f["title"], {})
+                try:
+                    f["logo"] = tmdb.title_logo(web.context.request, key, f["title"], today, o.get("tmdb_id"))
+                    if not f["logo"]:
+                        warnings.append(f"{f['title']}: no title logo on TMDB, printed as text")
+                except Exception as e:  # never write the message: it can contain the key
+                    warnings.append(f"{f['title']}: title logo failed ({type(e).__name__}), printed as text")
 
         events = []
         for f in items:

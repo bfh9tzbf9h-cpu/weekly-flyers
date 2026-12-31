@@ -16,5 +16,6 @@ senior:
   time: "13:30"
 # If a film is matched badly, pin it here (the key is the title on the cinema site)
 overrides: {}
+# A wrong or missing title logo can be pinned with tmdb_id (the number in the film's themoviedb.org address)
 #  "Dune: Part Three":
 #    picturehouse_url: https://www.picturehouses.com/movie-details/000/HO00018566/dune-part-three

@@ -34,6 +34,11 @@ Open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/latest.html`
 - **Save my edits** downloads a copy you can reopen. Edits are not saved back to the repository,
   and reloading the page loses anything unsaved.
 
+## Title logos
+Add a free TMDB API key under Settings, Secrets and variables, Actions, **New repository secret**,
+named `TMDB_API_KEY`. Never put the key in a file here. Films without a logo print their name as text.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 ## Before printing
 - Compare the times with the website.
 - Read `output/check-before-printing.txt` for missing descriptions.
