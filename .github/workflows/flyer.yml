@@ -1,3 +1,4 @@
+
 name: Weekly cinema flyer
 on:
   schedule:
@@ -50,8 +51,8 @@ jobs:
           python make_flyer.py || code=$?
           if [ $code -eq 0 ]; then
             echo "made=true" >> "$GITHUB_OUTPUT"
-          elif [ $code -eq 2 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            echo "Listings not up yet. Trying again in an hour."
+          elif [ $code -eq 2 ]; then
+            echo "Listings not up yet. The workflow will finish successfully; scheduled runs will try again."
           else
             exit $code
           fi
