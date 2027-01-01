@@ -23,13 +23,13 @@ h1{margin:0;font-size:21px;text-align:center;text-shadow:0 0 8px #3f6}p{margin:0
 input,button{font:inherit;font-size:16px;padding:11px;border-radius:4px;border:1px solid #3f6}
 input{background:#000;color:#3f6}input::placeholder{color:#2a9a48}button{background:#3f6;color:#001204;font-weight:700;cursor:pointer}
 #m{min-height:2.8em;text-align:center}.bad{color:#ff5a5a}
-.warn{font-size:12px;text-align:center;color:#ffd84d}</style></head><body>
+</style></head><body>
 <canvas id="rain" aria-hidden="true"></canvas>
 <form id="f"><h1>TOP SECRET FLYER GENERATOR</h1>
 <input id="u" placeholder="Agent name" aria-label="Username" autocomplete="username" autocapitalize="none" required>
 <input id="p" type="password" placeholder="Secret code" aria-label="Password" autocomplete="current-password" required>
 <button>LOG IN</button><div id="m" role="status"></div>
-<div class="warn">Intruders will be made to serve Roy Cropper</div></form>
+</form>
 <script>
 (()=>{
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
