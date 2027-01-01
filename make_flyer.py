@@ -52,8 +52,20 @@ def main():
             sys.exit("No film links found - has the cinema website changed?")
         items = [station.parse_event(get_html(f"{base}/event/{i}"), f"{base}/event/{i}", today) for i in ids]
 
-        films = [f for f in items if not f["is_event"] and any(start <= d <= end for d in f["shows"])]
-        days = {d for f in films for d in f["shows"] if start <= d <= end}
+        def week_of(first, last):
+            found = [f for f in items if not f["is_event"] and any(first <= d <= last for d in f["shows"])]
+            return found, {d for f in found for d in f["shows"] if first <= d <= last}
+
+        films, days = week_of(start, end)
+        # A run started by hand before next week is listed remakes this week's flyer, so that
+        # changes to the design still show. Timed runs keep waiting for next week.
+        if len(days) < 4 and not args.start and os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+            earlier = start - dt.timedelta(days=7), end - dt.timedelta(days=7)
+            found, shown = week_of(*earlier)
+            if found and len(shown) >= 4:
+                print(f"{start} isn't listed yet, so remaking the week of {earlier[0]}.")
+                (start, end), films, days = earlier, found, shown
+                out = ROOT / "output" / f"flyer-{start}.pdf"
         if len(days) < 4:
             print(f"Listings for {start} to {end} aren't up yet ({len(days)} days found). Try later.")
             sys.exit(2)
