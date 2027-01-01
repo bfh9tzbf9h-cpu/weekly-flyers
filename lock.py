@@ -15,7 +15,7 @@ USERNAME = "admin"
 ROUNDS = 600_000
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Popcorn Mainframe</title><style>
+<meta name="robots" content="noindex"><title>Top secret flyer generator</title><style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#3f6;font:15px "Courier New",monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.55}
 form{position:relative;display:flex;flex-direction:column;gap:10px;width:min(340px,84vw);padding:18px;background:#001204ee;border:2px solid #3f6;border-radius:8px;box-shadow:0 0 30px #3f68}
@@ -25,16 +25,15 @@ input{background:#000;color:#3f6}input::placeholder{color:#2a9a48}button{backgro
 #m{min-height:2.8em;text-align:center}.bad{color:#ff5a5a}
 .warn{font-size:12px;text-align:center;color:#ffd84d}</style></head><body>
 <canvas id="rain" aria-hidden="true"></canvas>
-<form id="f"><h1>🍿 POPCORN MAINFRAME 🍿</h1>
-<p>&gt; TOP SECRET: this week's film times<br>&gt; Firewall: 1 usher with a torch<br>&gt; Snack defences: MAXIMUM</p>
+<form id="f"><h1>TOP SECRET FLYER GENERATOR</h1>
 <input id="u" placeholder="Agent name" aria-label="Username" autocomplete="username" autocapitalize="none" required>
 <input id="p" type="password" placeholder="Secret code" aria-label="Password" autocomplete="current-password" required>
-<button>HACK THE FLYER</button><div id="m" role="status"></div>
-<div class="warn">⚠ Intruders will be made to sit behind a very tall man</div></form>
+<button>LOG IN</button><div id="m" role="status"></div>
+<div class="warn">Intruders will be made to serve Roy Cropper</div></form>
 <script>
 (()=>{
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const canvas=document.getElementById('rain'), x=canvas.getContext('2d'), chars=['0','1','🍿','🎬','0','1','🎟'];
+const canvas=document.getElementById('rain'), x=canvas.getContext('2d'), chars=['0','1'];
 let drops=[];
 const size=()=>{ canvas.width=innerWidth; canvas.height=innerHeight; drops=Array.from({length:Math.ceil(innerWidth/18)},()=>Math.random()*-40); };
 const rain=()=>{
@@ -48,17 +47,17 @@ if(still) for(let i=0;i<60;i++) rain();
 const timer=still?0:setInterval(rain,60);
 document.getElementById('f').onsubmit=async e=>{
   e.preventDefault();
-  const m=document.getElementById('m'); m.className=''; m.textContent='Bypassing the popcorn machine...';
+  const m=document.getElementById('m'); m.className=''; m.textContent='Checking...';
   try{
     const who=document.getElementById('u').value.trim().toLowerCase()+':'+document.getElementById('p').value;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(who),'PBKDF2',false,['deriveKey']);
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('__SALT__'),iterations:__ROUNDS__},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes('__IV__')},key,bytes('__DATA__'));
-    m.textContent='ACCESS GRANTED. Enjoy the show.';
+    m.textContent='ACCESS GRANTED';
     await new Promise(done=>setTimeout(done,700));
     clearInterval(timer);
     document.open(); document.write(new TextDecoder().decode(clear)); document.close();
-  }catch(err){ m.className='bad'; m.textContent='ACCESS DENIED. Wrong username or password.'; }
+  }catch(err){ m.className='bad'; m.textContent='ACCESS DENIED'; }
 };
 })();
 </script></body></html>"""
