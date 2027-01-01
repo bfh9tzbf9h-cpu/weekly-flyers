@@ -1,35 +1,42 @@
 
 name: Weekly cinema flyer
+
 on:
   schedule:
     # Times are UTC: the same as UK time in winter, one hour behind in summer.
-    # Hourly from Monday late morning, then Tuesday to Thursday if there is still no flyer.
     - cron: "7 11-23 * * 1"
     - cron: "7 * * * 2-4"
   workflow_dispatch:
+
 permissions:
   contents: write
   pages: write
   id-token: write
   actions: write
+
 concurrency: flyer
+
 jobs:
   build:
     runs-on: ubuntu-latest
     environment: github-pages
+
     steps:
       - uses: actions/checkout@v4
-      # After Monday, stop once this week's flyer exists. Monday keeps refreshing it
-      # in case the listings were only partly uploaded at first.
+
+      # After Monday, stop once this week's flyer exists.
       - id: check
         run: |
           start=$(TZ=Europe/London date -d 'next friday' +%F)
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 1 ] && [ -f "output/history/$start.json" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+
       - uses: actions/setup-python@v5
         if: steps.check.outputs.skip != 'true'
-        with: {python-version: "3.12"}
+        with:
+          python-version: "3.12"
+
       - if: steps.check.outputs.skip != 'true'
         run: |
           sudo apt-get update
@@ -41,6 +48,7 @@ jobs:
           fc-cache -f
           pip install -r requirements.txt
           playwright install --with-deps chromium
+
       - id: build
         if: steps.check.outputs.skip != 'true'
         env:
@@ -49,13 +57,23 @@ jobs:
         run: |
           code=0
           python make_flyer.py || code=$?
-          if [ $code -eq 0 ]; then
+
+          if [ "$code" -eq 0 ]; then
             echo "made=true" >> "$GITHUB_OUTPUT"
-          elif [ $code -eq 2 ]; then
-            echo "Listings not up yet. The workflow will finish successfully; scheduled runs will try again."
+
+          elif [ "$code" -eq 2 ]; then
+            echo "No new listings available. Checking for an existing website."
+            if [ -f "output/index.html" ]; then
+              echo "Existing website found. It will be redeployed."
+              echo "made=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "No existing website to deploy."
+            fi
+
           else
-            exit $code
+            exit "$code"
           fi
+
       - name: Save the PDF to the repo
         if: steps.build.outputs.made == 'true'
         run: |
@@ -64,14 +82,16 @@ jobs:
           git add output
           git diff --cached --quiet || git commit -m "Flyer for this week"
           git push
-      # Publishes the edit view. Needs Settings > Pages > Source: GitHub Actions
+
+      # Deploy the existing output even when new listings are unavailable.
       - uses: actions/upload-pages-artifact@v3
         if: steps.build.outputs.made == 'true'
-        continue-on-error: true
-        with: {path: output}
+        with:
+          path: output
+
       - uses: actions/deploy-pages@v4
         if: steps.build.outputs.made == 'true'
-        continue-on-error: true
+
       - if: always() && steps.check.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -79,7 +99,8 @@ jobs:
           path: |
             output/
             debug/
-      # One small commit a month, even if making the flyer is failing, so the repository never looks abandoned.
+
+      # Monthly heartbeat.
       - name: Monthly heartbeat
         if: always()
         run: |
@@ -88,7 +109,8 @@ jobs:
           git config user.email "flyer-bot@users.noreply.github.com"
           git add .heartbeat
           git diff --cached --quiet || (git commit -m "Monthly heartbeat" && git pull --rebase --autostash && git push)
-      # GitHub pauses schedules on quiet repositories; this keeps the schedule switched on.
+
+      # Keep scheduled workflow enabled.
       - name: Keep the schedule alive
         if: always()
         env:
