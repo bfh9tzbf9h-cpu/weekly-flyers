@@ -6,8 +6,6 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
-import doodles
-
 ROOT = Path(__file__).resolve().parent
 
 
@@ -64,7 +62,7 @@ def render(films, events, start, end, cfg, browser, out: Path, soon=None):
                   f"{last:%A} {ordinal(last.day)} {last:%B}")
     env = Environment(loader=FileSystemLoader(ROOT), autoescape=True)
     html = env.get_template("template.html").render(
-        films=films, doodles=doodles.pick(films), front=front, soon=soon or {}, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
+        films=films, front=front, soon=soon or {}, events=events, senior=senior_screenings(films, start, end, cfg), cfg=cfg, date_range=date_range,
         logo=data_uri(ROOT / "station-logo.png"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".html").write_text(html)

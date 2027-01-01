@@ -286,38 +286,6 @@ function layoutBox(){
   big.forEach(i=>sizeLogo(i,38*mm,8*mm));
 }
 // front: try 2, 3 and 4 across, keep whichever allows the biggest lettering, then enlarge the logos
-// cinema pictures in the empty parts of the yellow boxes. Each is placed only where
-// it keeps clear of all writing, posters and the other pictures.
-function decorate(){
-  const shapes={{ doodles|tojson }};
-  let next=0;
-  for(const box of document.querySelectorAll('.front .events, .page:not(.front) .banner')){
-    box.style.position='relative';
-    const B=box.getBoundingClientRect(), size=11*mm, gap=2.5*mm;
-    const taken=[...box.querySelectorAll('h3,img,b,li span,.note,figcaption')].map(e=>e.getBoundingClientRect())
-      .map(r=>({l:r.left-B.left,t:r.top-B.top,r:r.right-B.left,b:r.bottom-B.top}));
-    const clear=(x,y,space)=>taken.every(o=>x+size+space<=o.l||x>=o.r+space||y+size+space<=o.t||y>=o.b+space);
-    const spots=[];
-    for(let y=gap;y+size<=box.clientHeight-gap;y+=mm*2)
-      for(let x=gap;x+size<=box.clientWidth-gap;x+=mm*2) spots.push([x,y]);
-    // spread them out: always take the free spot furthest from those already used
-    const used=[];
-    for(let n=0;n<10;n++){
-      let best=null, far=0;
-      for(const [x,y] of spots){
-        if(!clear(x,y,gap)) continue;
-        const d=used.length?Math.min(...used.map(([a,b])=>Math.hypot(a-x,b-y))):1e9-x-y;
-        if(d>far){ far=d; best=[x,y]; }
-      }
-      if(!best||!shapes.length||(used.length&&far<size*1.6)) break;
-      used.push(best); taken.push({l:best[0],t:best[1],r:best[0]+size,b:best[1]+size});
-      const i=document.createElement('img'); i.className='doodle'; i.alt='';
-      i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24"><path fill="#6b1f2c" fill-opacity=".6" transform="rotate('+(n%2?12:-12)+' 12 12)" d="'+shapes[next++%shapes.length]+'"/></svg>');
-      i.style.cssText='position:absolute;width:'+size+'px;height:'+size+'px;left:'+best[0]+'px;top:'+best[1]+'px';
-      box.appendChild(i);
-    }
-  }
-}
 function layoutFront(){
   const grid=document.querySelector('.front .grid'), films=[...grid.querySelectorAll('.film')], n=films.length;
   const build=cols=>{
@@ -378,7 +346,6 @@ Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().then
   for(let size=16;size>=8;size-=.25){ set(size); if(!over()) break; }
   layoutBox();
   layoutFront();
-  decorate();
   if(left.length) document.body.dataset.left=left.join(', ');
   document.body.dataset.ready=1;
 });
