@@ -217,7 +217,7 @@ footer{font-size:15pt;padding:2.5mm 5mm}
   </div></main>
   <div class="events">
     {% if events %}<div class="listing"><h3>Events</h3><ul>
-    {% for e in events %}<li>{% if e.logo %}<img class="title-logo" src="{{ e.logo }}" alt="{{ e.title }}">{% else %}<b>{{ e.title }}</b>{% endif %}{% for w in e.when %}<span>{{ w }}</span>{% endfor %}</li>{% endfor %}
+    {% for e in events %}<li>{% if e.logo %}<img class="title-logo"{% if e.series %} data-series{% endif %} src="{{ e.logo }}" alt="{{ e.title }}">{% endif %}{% if e.series or not e.logo %}<b>{{ e.title }}</b>{% endif %}{% for w in e.when %}<span>{{ w }}</span>{% endfor %}</li>{% endfor %}
     </ul></div>{% endif %}
     {% if senior %}<div class="listing seniors"><h3>Senior Screenings</h3><ul>
     {% for x in senior %}<li>{% if x.logo %}<img class="title-logo" src="{{ x.logo }}" alt="{{ x.title }}">{% else %}<b>{{ x.title }}</b>{% endif %}<span>{{ x.when }}</span></li>{% endfor %}
@@ -286,10 +286,22 @@ function layoutBox(){
   const logoSize=(sel,w,h)=>panel.querySelectorAll(sel).forEach(i=>sizeLogo(i,w*mm,h*mm));
   const one=panel.querySelectorAll('.listing').length===1;
   if(!one) panel.style.height='54mm';  // two columns: more height so the senior logo stays big
+  // a white series logo would vanish on the yellow, so print it dark
+  panel.querySelectorAll('img[data-series]').forEach(i=>{
+    const c=document.createElement('canvas'), w=c.width=80, h=c.height=40, x=c.getContext('2d');
+    x.drawImage(i,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data; let light=0, all=0;
+    for(let p=0;p<d.length;p+=4) if(d[p+3]>128){ all++; light+=d[p]*.3+d[p+1]*.6+d[p+2]*.1; }
+    if(all && light/all>190) i.style.filter='brightness(0)';
+  });
   logoSize('img.title-logo',38,8);
   const size=()=>{ for(let s=13;s>=9;s-=.25){ panel.style.setProperty('--ev',s+'pt'); if(!spills()) return true; } return false; };
+  // series logos are the first to go if they would squeeze the lettering; the names stay
+  const extra=panel.querySelectorAll('img[data-series]');
+  if(extra.length && (!size() || parseFloat(panel.style.getPropertyValue('--ev'))<11.5)) extra.forEach(i=>i.remove());
   if(!size()){
-    panel.querySelectorAll('img.title-logo').forEach(i=>{ const b=document.createElement('b'); b.textContent=i.alt; i.replaceWith(b); });
+    panel.querySelectorAll('img.title-logo').forEach(i=>{ if(i.hasAttribute('data-series')) return i.remove();   // its name is already printed
+      const b=document.createElement('b'); b.textContent=i.alt; i.replaceWith(b); });
     if(!size()) panel.style.height='auto';
   }
   const senior=[...panel.querySelectorAll('.listing')].find(e=>e.querySelector('h3').textContent.startsWith('Senior'));

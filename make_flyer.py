@@ -125,13 +125,13 @@ def main():
                     if r.ok:
                         kind = r.headers.get("content-type", "image/jpeg")
                         poster = f"data:{kind};base64," + base64.b64encode(r.body()).decode()
-                logo = ""
+                logo, series = "", False
                 if key:
                     try:
-                        logo = tmdb.title_logo(web.context.request, key, f["title"], today)[0]
+                        logo, series = tmdb.event_logo(web.context.request, key, f["title"], today)
                     except Exception as e:  # never write the message: it can contain the key
                         warnings.append(f"{f['title']}: title logo failed ({type(e).__name__}), printed as text")
-                events.append({"title": f["title"], "first": dates[0], "poster": poster, "logo": logo,
+                events.append({"title": f["title"], "first": dates[0], "poster": poster, "logo": logo, "series": series,
                                "when": [f"{d:%A} {ordinal(d.day)} {d:%B}, "
                                         + " & ".join(t.replace(":", ".") for t in f["shows"][d]) for d in dates]})
         events = sorted(events, key=lambda e: e["first"])
@@ -148,6 +148,16 @@ def main():
             print("  warning: coming soon:", e)
         upcoming.sort(key=lambda f: -int(f["url"].rsplit("/", 1)[-1]))  # newest on the website first
         soon = {"films": [], "events": []}
+        # which upcoming events will have a logo, so a missing one is known before its week
+        found_logos = []
+        for f in (upcoming if key else []):
+            if f["is_event"]:
+                try:
+                    logo, series = tmdb.event_logo(web.context.request, key, f["title"], today)
+                    found_logos.append(f"{f['title']}: " + ("series logo and name" if series else "own logo" if logo else "name only"))
+                except Exception as e:  # never write the message: it can contain the key
+                    found_logos.append(f"{f['title']}: lookup failed ({type(e).__name__})")
+        (ROOT / "output" / "event-logos.txt").write_text("\n".join(found_logos) or "No upcoming events.")
         for f in upcoming:
             group = soon["events" if f["is_event"] else "films"]
             if len(group) == 3 or not f["poster"]:

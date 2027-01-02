@@ -42,8 +42,16 @@ def pick_logo(logos, language="en"):
     return max(chosen, key=lambda x: (x.get("vote_average", 0), x.get("width", 0)), default=None)
 
 
-def title_logo(request, key, title, today, film_id=None):
-    """(logo as a data URI, release date). Either is "" if TMDB doesn't have it."""
+# live event series: how the cinema's title starts -> names TMDB may file the company under
+SERIES = (
+    (r"met opera", ("The Metropolitan Opera", "Metropolitan Opera", "Met Opera")),
+    (r"rbo\b", ("Royal Ballet and Opera", "Royal Opera House")),
+    (r"nt live", ("National Theatre Live", "National Theatre")),
+    (r"exhibition on screen", ("Exhibition on Screen",)),
+)
+
+
+def getter(request):
     def get(url, **params):
         for attempt in (1, 2):
             try:
@@ -54,7 +62,37 @@ def title_logo(request, key, title, today, film_id=None):
             except Exception:
                 if attempt == 2:
                     raise
+    return get
 
+
+def image(get, path):
+    path = re.sub(r"\.svg$", ".png", path)
+    return "data:image/png;base64," + base64.b64encode(get(IMG + path).body()).decode()
+
+
+def event_logo(request, key, title, today):
+    """(logo, is it only the series logo). The show's own logo first, then the series', else ("", False)."""
+    plain = re.sub(r"\s*\b\d\d/\d\d\b", "", title)  # the season: "Met Opera 26/27: Tosca"
+    tries = [title, plain, plain.replace("&", "and")]
+    if re.match("met opera", plain, re.I):
+        tries.append("The Metropolitan Opera" + plain[len("Met Opera"):])
+    for name in dict.fromkeys(tries):
+        logo = title_logo(request, key, name, today)[0]
+        if logo:
+            return logo, False
+    get = getter(request)
+    for pattern, names in SERIES:
+        if re.match(pattern, title, re.I):
+            for name in names:
+                for c in get(f"{API}/search/company", api_key=key, query=name).json()["results"]:
+                    if slug(c.get("name", "")) == slug(name) and c.get("logo_path"):
+                        return image(get, c["logo_path"]), True
+    return "", False
+
+
+def title_logo(request, key, title, today, film_id=None):
+    """(logo as a data URI, release date). Either is "" if TMDB doesn't have it."""
+    get = getter(request)
     query = clean(title)
     if film_id:
         film = get(f"{API}/movie/{film_id}", api_key=key).json()
@@ -70,5 +108,4 @@ def title_logo(request, key, title, today, film_id=None):
     logo = pick_logo(logos, language)
     if not logo:
         return "", released
-    path = re.sub(r"\.svg$", ".png", logo["file_path"])
-    return "data:image/png;base64," + base64.b64encode(get(IMG + path).body()).decode(), released
+    return image(get, logo["file_path"]), released
