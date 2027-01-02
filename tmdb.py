@@ -2,6 +2,7 @@
 import base64
 import datetime as dt
 import re
+from pathlib import Path
 
 from sources import slug
 
@@ -42,6 +43,18 @@ def pick_logo(logos, language="en"):
     return max(chosen, key=lambda x: (x.get("vote_average", 0), x.get("width", 0)), default=None)
 
 
+# our own copies of series logos, used before anything TMDB has: logos/<name>.png
+OWN = ((r"met opera", "met-opera"), (r"exhibition on screen", "exhibition-on-screen"))
+
+
+def own_logo(title):
+    for pattern, name in OWN:
+        file = Path(__file__).parent / "logos" / f"{name}.png"
+        if re.match(pattern, title, re.I) and file.exists():
+            return "data:image/png;base64," + base64.b64encode(file.read_bytes()).decode()
+    return ""
+
+
 # live event series: how the cinema's title starts -> names TMDB may file the company under
 SERIES = (
     (r"met opera", ("The Metropolitan Opera", "Metropolitan Opera", "Met Opera")),
@@ -80,6 +93,8 @@ def event_logo(request, key, title, today):
         logo = title_logo(request, key, name, today)[0]
         if logo:
             return logo, False
+    if own_logo(title):
+        return own_logo(title), True
     get = getter(request)
     for pattern, names in SERIES:
         if re.match(pattern, title, re.I):

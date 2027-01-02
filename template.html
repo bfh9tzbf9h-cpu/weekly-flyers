@@ -107,7 +107,14 @@ footer{display:flex;justify-content:space-between;align-items:flex-end}
 .events h3{font-size:1.25em;text-transform:uppercase;color:#6b1f2c;margin-bottom:1mm}
 .events ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:1.5mm 5mm}
 .events li{display:flex;flex-direction:column;align-items:center;max-width:100%}
-.events li b{text-wrap:balance}
+.events li b{text-wrap:balance;color:#6b1f2c}
+/* a line between events, so each is clearly its own */
+.events .listing:not(.seniors) ul{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:1.2mm}
+.events .listing:not(.seniors) li{align-self:stretch}
+.events .listing:not(.seniors) li+li{border-top:.5mm solid #6b1f2c;padding-top:1.2mm}
+.events .listing:not(.seniors):only-child ul{flex-direction:row;align-items:stretch}
+.events .listing:not(.seniors):only-child li{flex:1 1 0;min-width:0;align-self:auto;justify-content:center}
+.events .listing:not(.seniors):only-child li+li{border-top:0;padding-top:0;border-left:.5mm solid #6b1f2c;padding-left:5mm}
 .events .listing:not(.seniors) ul{flex:1 0 auto;align-content:center;align-items:center}
 .events .listing:not(.seniors) li:only-child{font-size:1.35em}
 .events li img.title-logo{width:auto;height:7mm;max-width:38mm;object-fit:contain;border-radius:0}
@@ -295,10 +302,11 @@ function layoutBox(){
     if(all && light/all>190) i.style.filter='brightness(0)';
   });
   logoSize('img.title-logo',38,8);
+  logoSize('img[data-series]',66,8);
   const size=()=>{ for(let s=13;s>=9;s-=.25){ panel.style.setProperty('--ev',s+'pt'); if(!spills()) return true; } return false; };
   // series logos are the first to go if they would squeeze the lettering; the names stay
   const extra=panel.querySelectorAll('img[data-series]');
-  if(extra.length && (!size() || parseFloat(panel.style.getPropertyValue('--ev'))<11.5)) extra.forEach(i=>i.remove());
+  for(let i=extra.length-1;i>=0 && (!size() || parseFloat(panel.style.getPropertyValue('--ev'))<11.5);i--) extra[i].remove();
   if(!size()){
     panel.querySelectorAll('img.title-logo').forEach(i=>{ if(i.hasAttribute('data-series')) return i.remove();   // its name is already printed
       const b=document.createElement('b'); b.textContent=i.alt; i.replaceWith(b); });
