@@ -51,24 +51,43 @@ footer{display:flex;justify-content:space-between;align-items:flex-end}
   body.moving .selected{outline:2px solid #ff8a00}
   #handle{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:#ff8a00;border:2px solid #fff;border-radius:50%;cursor:nwse-resize;z-index:10;touch-action:none}
 }
-/* animated backdrop: screen only, never printed or downloaded */
+/* backdrop: a dark screen, red curtains and a projector beam. Screen only, never printed or downloaded */
 @media screen{
-  html{background:#14060a}
+  html{background:#0b0305}
   body{background:transparent;min-height:100vh}
-  .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 15% 20%,#7a2338,transparent 45%),radial-gradient(circle at 85% 75%,#4b1f55,transparent 45%),linear-gradient(#2a0b13,#0c0306)}
-  .backdrop s{position:absolute;bottom:-160px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;text-decoration:none;
-    background:radial-gradient(circle at 32% 28%,#fffc 0 4%,#fff3 9%,transparent 24%),radial-gradient(circle,transparent 52%,var(--c) 100%);
-    border:1px solid #fff3;animation:rise var(--t) linear var(--d) infinite}
-  .backdrop b{display:none;position:absolute;top:0;bottom:-80px;width:54px;background:#000a;animation:reel 4s linear infinite}
-  .backdrop b::before{content:"";position:absolute;inset:0 13px;background:repeating-linear-gradient(#f6ef9a44 0 46px,transparent 46px 80px)}
-  .backdrop b:nth-of-type(1){left:3vw}
-  .backdrop b:nth-of-type(2){right:3vw;animation-direction:reverse}
+  .backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 90% 55% at 50% 108%,#7a1f33,transparent 70%),linear-gradient(#1a070d,#0b0305)}
+  .backdrop i{position:absolute;top:-4vh;bottom:-4vh;width:max(18vw,90px);transform-origin:top;animation:sway 9s ease-in-out infinite alternate;
+    background:repeating-linear-gradient(90deg,#3d0713 0,#8e1830 4.5vmin,#b02a43 6vmin,#6d0f23 9vmin,#3d0713 12vmin);box-shadow:0 0 60px 20px #000a}
+  .backdrop i:nth-of-type(1){left:-6vw;border-radius:0 0 60% 0/0 0 25% 0}
+  .backdrop i:nth-of-type(2){right:-6vw;border-radius:0 0 0 60%/0 0 0 25%;animation-delay:-4s}
+  .backdrop u{position:absolute;inset:0;background:conic-gradient(from 150deg at 50% -8%,transparent 0deg,#ffe9b014 12deg,#ffe9b03d 30deg,#ffe9b014 48deg,transparent 60deg);animation:flicker 5s ease-in-out infinite}
+  .backdrop s{position:absolute;inset:-50% 0 0;text-decoration:none;opacity:.5;animation:dust 40s linear infinite;
+    background-image:radial-gradient(1.5px 1.5px at 20% 30%,#ffefc4,transparent 100%),radial-gradient(1px 1px at 70% 65%,#ffefc4,transparent 100%),radial-gradient(2px 2px at 45% 85%,#ffefc488,transparent 100%),radial-gradient(1px 1px at 85% 15%,#ffefc4,transparent 100%);
+    background-size:230px 230px,170px 170px,310px 310px,130px 130px}
+
+  /* liquid glass: see-through panels that blur what's behind, with a bright rim */
+  #bar{top:8px;left:8px;right:8px;gap:7px;padding:10px 12px;border-radius:26px;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:linear-gradient(135deg,#ffffff38,#ffffff12 45%,#ffffff24);border:1px solid #ffffff40;
+    -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #fff3,0 10px 34px #0007;text-shadow:0 1px 2px #0008}
+  #bar button,#bar select,#cropper button,#cropper select{font:inherit;color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;
+    background:linear-gradient(#ffffff40,#ffffff14);border:1px solid #ffffff4d;box-shadow:inset 0 1px 1px #fff8,0 2px 6px #0004;
+    transition:transform .15s,background-color .15s,filter .15s}
+  #bar select option,#cropper select option{color:#000}
+  #bar button:not(:disabled):hover,#cropper button:not(:disabled):hover{filter:brightness(1.25)}
+  #bar button:not(:disabled):active,#cropper button:not(:disabled):active{transform:scale(.94)}
+  #bar button:focus-visible,#cropper button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #bar #download,#cropper #use{background:linear-gradient(#f9f4b8,#e8dd7e);color:#3b0f18;border-color:#fff9;text-shadow:none;font-weight:700}
+  #bar input[type=color]{width:38px;height:34px;padding:3px;border:1px solid #ffffff4d;border-radius:12px;background:#ffffff26}
+  #cropper{background:#14060a99;-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%)}
+  #cropper button:disabled{opacity:.4;cursor:default}
+  .page{border-radius:6px;box-shadow:0 18px 50px #000b,0 0 0 1px #ffffff26}
 }
-@media screen and (min-width:900px){.backdrop b{display:block}}
 @media print{.backdrop{display:none}}
-@media (prefers-reduced-motion:reduce){.backdrop *{animation:none!important}.backdrop s{bottom:var(--l)}}
-@keyframes rise{0%{transform:translate(0,0)}25%{transform:translate(30px,-30vh)}50%{transform:translate(-25px,-60vh)}75%{transform:translate(25px,-90vh)}100%{transform:translate(0,calc(-100vh - 320px))}}
-@keyframes reel{from{transform:translateY(-80px)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.backdrop *{animation:none!important}#bar button,#cropper button{transition:none}}
+@keyframes sway{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg) scaleX(1.06)}}
+@keyframes flicker{0%,100%{opacity:1}47%{opacity:.82}50%{opacity:.95}53%{opacity:.8}}
+@keyframes dust{from{transform:translateY(0)}to{transform:translateY(33%)}}
 /* snapping guides and grid */
 #vguide,#hguide{display:none;position:fixed;background:#00c2ff;pointer-events:none;z-index:8}
 #vguide{top:0;bottom:0;width:1px}
@@ -153,7 +172,7 @@ footer{font-size:15pt;padding:2.5mm 5mm}
 .seniors li span{font-size:1.45em;font-weight:700}
 @media print{.page{zoom:.70476}}
 </style></head><body>
-<div class="backdrop" data-html2canvas-ignore><s style="--l:2%;--s:90px;--t:26s;--d:-3s;--c:#f6ef9a66"></s><s style="--l:8%;--s:40px;--t:19s;--d:-11s;--c:#ff6f9166"></s><s style="--l:13%;--s:130px;--t:34s;--d:-22s;--c:#b98cff55"></s><s style="--l:19%;--s:24px;--t:15s;--d:-6s;--c:#fff6"></s><s style="--l:24%;--s:70px;--t:23s;--d:-17s;--c:#ff6f9166"></s><s style="--l:31%;--s:36px;--t:18s;--d:-2s;--c:#f6ef9a66"></s><s style="--l:38%;--s:110px;--t:31s;--d:-27s;--c:#6fd3ff44"></s><s style="--l:45%;--s:28px;--t:16s;--d:-9s;--c:#fff6"></s><s style="--l:52%;--s:60px;--t:22s;--d:-14s;--c:#b98cff55"></s><s style="--l:59%;--s:150px;--t:38s;--d:-5s;--c:#ff6f9144"></s><s style="--l:65%;--s:32px;--t:17s;--d:-13s;--c:#f6ef9a66"></s><s style="--l:71%;--s:85px;--t:27s;--d:-20s;--c:#6fd3ff44"></s><s style="--l:77%;--s:46px;--t:20s;--d:-1s;--c:#ff6f9166"></s><s style="--l:83%;--s:120px;--t:33s;--d:-16s;--c:#f6ef9a55"></s><s style="--l:88%;--s:26px;--t:14s;--d:-7s;--c:#fff6"></s><s style="--l:93%;--s:75px;--t:25s;--d:-12s;--c:#b98cff66"></s><s style="--l:97%;--s:50px;--t:21s;--d:-19s;--c:#6fd3ff55"></s><b></b><b></b></div>
+<div class="backdrop" data-html2canvas-ignore><u></u><s></s><i></i><i></i></div>
 <div id="handle" data-html2canvas-ignore></div>
 <div id="cropper" data-html2canvas-ignore>
   <div>1. Choose the film &nbsp;<select id="film"></select></div>
@@ -407,7 +426,7 @@ Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().then
     $('hint').textContent=on?'Drag to move (blue lines show it is level; hold Alt to move freely), arrow keys to nudge, orange dot to resize.':'Click any text to change it.';
     pages().forEach(p=>p.contentEditable=!on);
     document.querySelectorAll(MOVABLE).forEach(e=>e.classList.toggle('movable',on));
-    body.style.setProperty('--bar',($('bar').offsetHeight+10)+'px');  // screen only
+    body.style.setProperty('--bar',($('bar').offsetHeight+24)+'px');  // screen only
   }
   const scaleOf=el=>+el.dataset.scale||1;
   // one transform for both position and size, so the PDF download matches the screen
