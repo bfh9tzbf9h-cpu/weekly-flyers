@@ -325,8 +325,16 @@ function layoutBox(){
   senior.classList.toggle('side',one);
   senior.appendChild(note);
   const seniors=senior.querySelectorAll('li').length;
-  for(let z=parseFloat(before)||13;z>9&&spills();z-=.25) panel.style.setProperty('--ev',z+'pt');
-  if(spills()){ note.remove(); panel.style.setProperty('--ev',before); }
+  // the note is the lowest priority: it never makes the lettering smaller
+  if(spills()) note.remove();
+  // in a busy film week it goes too, and the box gets shorter if the rest still fits, leaving more room for films
+  if(document.querySelectorAll('.front .film').length>9){
+    note.remove();
+    const tall=panel.style.height;
+    panel.style.height='46mm';
+    senior.querySelectorAll('img.title-logo').forEach(i=>sizeLogo(i,38*mm,8*mm));
+    if(spills()) panel.style.height=tall;
+  }
   // then grow the senior logo into whatever room is left
   const big=senior.querySelectorAll('img.title-logo'), wide=(one?100:80)/Math.min(seniors,2);
   for(let h=34;h>8;h--){ big.forEach(i=>sizeLogo(i,wide*mm,h*mm)); if(!spills()) return; }
