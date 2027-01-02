@@ -18,10 +18,10 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <meta name="robots" content="noindex"><title>Top secret flyer generator</title><style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#3f6;font:15px "Courier New",monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.55}
-form{position:relative;display:flex;flex-direction:column;gap:10px;width:min(340px,84vw);padding:18px;background:#001204ee;border:2px solid #3f6;border-radius:8px;box-shadow:0 0 30px #3f68}
+form{position:relative;display:flex;flex-direction:column;gap:10px;width:min(340px,84vw);padding:24px 20px 18px;border-radius:30px;border:1px solid #9fc7;background:linear-gradient(135deg,#7fa3,#0f31 45%,#7fa2);-webkit-backdrop-filter:blur(7px) saturate(180%);backdrop-filter:blur(7px) saturate(180%);box-shadow:inset 0 1px 1px #dfea,inset 0 -1px 1px #9fc5,0 14px 44px #000c,0 0 34px #3f64}
 h1{margin:0;font-size:21px;text-align:center;text-shadow:0 0 8px #3f6}p{margin:0;line-height:1.4}
-input,button{font:inherit;font-size:16px;padding:11px;border-radius:4px;border:1px solid #3f6}
-input{background:#000;color:#3f6}input::placeholder{color:#2a9a48}button{background:#3f6;color:#001204;font-weight:700;cursor:pointer}
+input,button{font:inherit;font-size:16px;padding:12px 18px;border-radius:999px;border:1px solid #9fc8;box-shadow:inset 0 1px 1px #dfe7}
+input{background:#000a;color:#7f9}input::placeholder{color:#5c7}button{background:linear-gradient(#8fb,#2e5);color:#001204;font-weight:700;cursor:pointer;transition:transform .15s}button:active{transform:scale(.96)}input:focus-visible,button:focus-visible{outline:2px solid #dfe;outline-offset:2px}
 #m{min-height:2.8em;text-align:center}.bad{color:#ff5a5a}
 </style></head><body>
 <canvas id="rain" aria-hidden="true"></canvas>
