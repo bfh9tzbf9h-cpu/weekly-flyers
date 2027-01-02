@@ -302,10 +302,14 @@ function layoutBox(){
     if(all && light/all>190) i.style.filter='brightness(0)';
   });
   logoSize('img.title-logo',38,8);
-  logoSize('img[data-series]',66,8);
+  // wide lettering gets more width; a tall one, like the Royal Ballet crest, more height
+  panel.querySelectorAll('img[data-series]').forEach(i=>sizeLogo(i,66*mm,(i.naturalWidth<2*i.naturalHeight?16:8)*mm));
   const size=()=>{ for(let s=13;s>=9;s-=.25){ panel.style.setProperty('--ev',s+'pt'); if(!spills()) return true; } return false; };
   // series logos are the first to go if they would squeeze the lettering; the names stay
-  const extra=panel.querySelectorAll('img[data-series]');
+  const extra=[...panel.querySelectorAll('img[data-series]')].sort((a,b)=>parseFloat(a.style.height)-parseFloat(b.style.height));   // tallest goes first
+  // shrink them a little before giving any up
+  for(const k of [.85,.7]) if(extra.length && (!size() || parseFloat(panel.style.getPropertyValue('--ev'))<11.5))
+    extra.forEach(i=>sizeLogo(i,parseFloat(i.style.width)*(k===.7?k/.85:k),parseFloat(i.style.height)*(k===.7?k/.85:k)));
   for(let i=extra.length-1;i>=0 && (!size() || parseFloat(panel.style.getPropertyValue('--ev'))<11.5);i--) extra[i].remove();
   if(!size()){
     panel.querySelectorAll('img.title-logo').forEach(i=>{ if(i.hasAttribute('data-series')) return i.remove();   // its name is already printed

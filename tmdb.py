@@ -44,7 +44,7 @@ def pick_logo(logos, language="en"):
 
 
 # our own copies of series logos, used before anything TMDB has: logos/<name>.png
-OWN = ((r"met opera", "met-opera"), (r"exhibition on screen", "exhibition-on-screen"))
+OWN = ((r"met opera", "met-opera"), (r"rbo\b", "royal-ballet-opera"), (r"exhibition on screen", "exhibition-on-screen"))
 
 
 def own_logo(title):
